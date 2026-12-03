@@ -62,8 +62,6 @@ SELECT
 FROM ${source} base
 -- dsl_id is unique in the reference table, so this join cannot fan out: it adds no rows. A reference
 -- join that is not unique on the key would need de-duplication. The join does not de-duplicate the
--- source either: the sample source repeats some dsl_ids (103 rows, 98 ids), and every repeat lands on
--- the same ES _id, so the index holds one doc per id. Which repeat ends up in the doc depends on
--- op_type: with index (the default) the last one written wins, so it can vary with bulk ordering; with
--- create the first one wins and the connector counts the later ones as dedups (docs_deduped).
+-- source either. If the source repeats a dsl_id, every repeat lands on the same ES _id, so the index
+-- holds one doc per id, but which repeat's values end up in that doc is not deterministic.
 LEFT JOIN ${ref_validation} ON base.dsl_id = validation.dsl_id
